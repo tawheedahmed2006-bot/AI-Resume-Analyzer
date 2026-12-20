@@ -1,9 +1,9 @@
 
 # Python cache
 __pycache__/
-*.pyc
+*.py[cod]
 
-# Environment files
+# Virtual environments
 .env
 .venv/
 venv/
@@ -11,12 +11,16 @@ venv/
 # Streamlit secrets
 .streamlit/secrets.toml
 
-# Personal files
+# Personal resume files
 resume.pdf
-git status
 
-# Database files
+# Local databases
 *.db
+*.sqlite
+*.sqlite3
+
+# Local user data
+skill_progress.json
 
 # Git installer
 Git-*.exe
@@ -26,3 +30,6 @@ tempCodeRunnerFile.py
 
 # System files
 .DS_Store
+Thumbs.db
+# Local analysis reports
+resume_analysis_report.txt

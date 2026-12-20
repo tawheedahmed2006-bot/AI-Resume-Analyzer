@@ -3,7 +3,7 @@ import streamlit as st
 import re
 import plotly.express as px
 import pandas as pd
-from PyPDF2 import PdfReader
+from pypdf import PdfReader
 
 from job_portal import extract_job_description
 from gemini_analyzer import analyze_resume_with_gemini
@@ -672,3 +672,4 @@ if uploaded_file is not None:
 else:
 
     st.info("👆 Upload your resume PDF to get started.")
+

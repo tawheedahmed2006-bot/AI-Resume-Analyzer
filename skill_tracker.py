@@ -1,44 +1,54 @@
 
 import streamlit as st
-import json
-import os
+import sqlite3
 
-PROGRESS_FILE = "skill_progress.json"
+DATABASE = "users.db"
+
+
+def get_connection():
+    return sqlite3.connect(DATABASE)
 
 
 def load_progress(user_id):
+    connection = get_connection()
 
-    if os.path.exists(PROGRESS_FILE):
+    try:
+        cursor = connection.cursor()
 
-        try:
-            with open(PROGRESS_FILE, "r") as file:
-                all_progress = json.load(file)
+        cursor.execute(
+            "SELECT skill, status FROM skill_progress WHERE user_id = ?",
+            (user_id,)
+        )
 
-            return all_progress.get(str(user_id), {})
+        return dict(cursor.fetchall())
 
-        except (json.JSONDecodeError, OSError):
-            return {}
-
-    return {}
+    finally:
+        connection.close()
 
 
 def save_progress(user_id, progress):
+    connection = get_connection()
 
-    all_progress = {}
+    try:
+        cursor = connection.cursor()
 
-    if os.path.exists(PROGRESS_FILE):
+        cursor.executemany(
+            """
+            INSERT INTO skill_progress (user_id, skill, status)
+            VALUES (?, ?, ?)
+            ON CONFLICT(user_id, skill)
+            DO UPDATE SET status = excluded.status
+            """,
+            [
+                (user_id, skill, status)
+                for skill, status in progress.items()
+            ]
+        )
 
-        try:
-            with open(PROGRESS_FILE, "r") as file:
-                all_progress = json.load(file)
+        connection.commit()
 
-        except (json.JSONDecodeError, OSError):
-            all_progress = {}
-
-    all_progress[str(user_id)] = progress
-
-    with open(PROGRESS_FILE, "w") as file:
-        json.dump(all_progress, file, indent=4)
+    finally:
+        connection.close()
 
 
 def show_skill_tracker(missing_skills, user_id):
@@ -52,7 +62,7 @@ def show_skill_tracker(missing_skills, user_id):
 
     st.write(
         "Track your learning progress. "
-        "Your progress will be saved separately for your account."
+        "Your progress is saved separately for your account."
     )
 
     session_key = f"saved_skill_progress_{user_id}"
